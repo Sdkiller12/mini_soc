@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   // "Analyst" or "Administrator"
+  createdAt    DateTime @default(now())
+  auditLogs    AuditLog[]
+}
+
+model Device {
+  id         Int      @id @default(autoincrement())
+  hostname   String
+  ipAddress  String
+  deviceType String
+  status     String
+  alerts     Alert[]
+}
+
+model AllowedIp {
+  id        Int      @id @default(autoincrement())
+  ipAddress String   @unique
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+}
+
+model Alert {
+  id            Int      @id @default(autoincrement())
+  deviceId      Int
+  device        Device   @relation(fields: [deviceId], references: [id])
+  sourceIp      String
+  destinationIp String
+  alertType     String
+  severity      String   // "Faible", "Moyenne", "Haute", "Critique"
+  payload       String
+  status        String   // "Nouveau", "En investigation", "Faux positif", "Clôturé"
+  timestamp     DateTime @default(now())
+}
